@@ -3,6 +3,7 @@
 import os
 
 import google.generativeai as genai
+import streamlit as st
 from dotenv import load_dotenv
 
 # Load environment variables from a local .env file if present
@@ -12,9 +13,17 @@ DEFAULT_MODEL_NAME = "gemini-3.5-flash-lite"
 
 
 def get_api_key() -> str | None:
-    """Return the Gemini API key from the environment, or None if missing."""
+    """Return the Gemini API key from .env/environment or Streamlit secrets."""
     load_dotenv(override=True)
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
+
+    # Fallback to Streamlit Community Cloud secrets if not in environment variables
+    if not api_key or api_key == "your_key_here":
+        try:
+            api_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+        except Exception:
+            api_key = ""
+
     if not api_key or api_key == "your_key_here":
         return None
     return api_key
