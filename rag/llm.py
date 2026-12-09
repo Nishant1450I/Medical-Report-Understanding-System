@@ -12,19 +12,40 @@ load_dotenv()
 DEFAULT_MODEL_NAME = "gemini-3.5-flash-lite"
 
 
+def _read_secret_from_streamlit() -> str:
+    """Read GEMINI_API_KEY from Streamlit secrets (top-level or nested section)."""
+    try:
+        secrets_dict = st.secrets.to_dict()
+    except Exception:
+        return ""
+
+    # Check top-level keys first (case-insensitive)
+    for key in ("GEMINI_API_KEY", "gemini_api_key"):
+        if key in secrets_dict and isinstance(secrets_dict[key], str):
+            return secrets_dict[key].strip()
+
+    # Check one level deep in case the user put it under a [section]
+    for value in secrets_dict.values():
+        if isinstance(value, dict):
+            for key in ("GEMINI_API_KEY", "gemini_api_key"):
+                if key in value and isinstance(value[key], str):
+                    return value[key].strip()
+
+    return ""
+
+
 def get_api_key() -> str | None:
     """Return the Gemini API key from .env/environment or Streamlit secrets."""
     load_dotenv(override=True)
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    api_key = (
+        os.getenv("GEMINI_API_KEY") or os.getenv("gemini_api_key") or ""
+    ).strip()
 
     # Fallback to Streamlit Community Cloud secrets if not in environment variables
     if not api_key or api_key == "your_key_here":
-        try:
-            api_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
-        except Exception:
-            api_key = ""
+        api_key = _read_secret_from_streamlit()
 
-    if not api_key or api_key == "your_key_here":
+    if not api_key or api_key in ("your_key_here", "your_actual_gemini_api_key"):
         return None
     return api_key
 

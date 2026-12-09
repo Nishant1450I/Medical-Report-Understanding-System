@@ -71,8 +71,8 @@ def answer_question(question: str) -> None:
 
     if not get_api_key():
         st.error(
-            "Missing GEMINI_API_KEY. Please copy .env.example to .env "
-            "and add your Google Gemini API key."
+            "Missing GEMINI_API_KEY. For local runs, add it to `.env`. "
+            "For Streamlit Cloud, add `GEMINI_API_KEY = \"your_key\"` in Settings → Secrets."
         )
         return
 
